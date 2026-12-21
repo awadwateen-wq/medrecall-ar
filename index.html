@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline bilingual flashcard tool for medical vocabulary.">
+<title>MedRecall AR</title>
+<style>
+:root{color-scheme:light;--ink:#193438;--muted:#607377;--accent:#087c73;--light:#e4f3ef;--paper:#fff;--border:#dce7e3;--bg:#f6f9f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.5}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #72cbbf;outline-offset:2px}header{background:white;border-bottom:1px solid var(--border)}.wrap{max-width:1000px;margin:auto;padding:22px 18px}.brand{display:flex;gap:12px;align-items:center}.mark{display:grid;place-items:center;width:42px;height:42px;background:var(--accent);border-radius:13px;color:white;font-weight:800;font-size:22px}.brand h1{font-size:21px;margin:0;letter-spacing:-.5px}.brand p{margin:0;color:var(--muted);font-size:13px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.offline{color:var(--accent);font-size:12px;font-weight:700;background:var(--light);border-radius:100px;padding:6px 12px}.intro h2{font-size:clamp(26px,5vw,40px);letter-spacing:-1px;line-height:1.15;margin:15px 0 7px}.intro p{margin:0 0 22px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.stat{border:1px solid var(--border);border-radius:13px;padding:12px 15px;background:white}.stat span{font-size:12px;color:var(--muted);display:block}.stat strong{font-size:24px;display:block}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}.panel{background:white;border:1px solid var(--border);border-radius:19px;padding:20px;min-width:0;box-shadow:0 3px 14px #0d423507}.panel h3{margin:0 0 12px;font-size:18px}.toolbar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.toolbar button,.secondary,.primary,.danger{border:1px solid var(--border);border-radius:10px;background:white;padding:9px 13px;color:var(--ink);font-weight:650}.primary,.toolbar button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}.danger{color:#9a3f35}.cardface{min-height:245px;border-radius:16px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:22px;background:linear-gradient(150deg,#e4f3ef,#f7fffc);border:1px solid #cde4df;overflow-wrap:anywhere}.small{font-size:12px;color:var(--muted)}.term{font-size:clamp(25px,5vw,37px);font-weight:760;line-height:1.2;margin:12px 0}.answer{font-size:22px;white-space:pre-wrap;margin:14px 0 0}.actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:90px}.field{margin:10px 0}.field label{font-size:13px;display:block;font-weight:650;margin-bottom:5px}.field input,.field textarea,#search{width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--ink)}.field textarea{min-height:72px;resize:vertical}.add{width:100%;margin-top:3px}.divider{height:1px;background:var(--border);margin:18px 0}.list{max-height:265px;overflow:auto;margin-top:12px}.entry{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.entry:last-child{border-bottom:none}.entry strong{display:block;font-size:14px}.entry small{display:block;color:var(--muted);overflow-wrap:anywhere}.entry button{font-size:12px;padding:6px 8px}.status{min-height:22px;margin:14px 0 0;color:var(--accent);font-size:13px}.footer{font-size:12px;color:var(--muted);margin:20px 0 0}.dataTools{display:flex;gap:8px;flex-wrap:wrap}.dataTools button{font-size:13px}#fileInput{display:none}.empty{font-size:20px;font-weight:650}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.wrap{padding:18px 14px}.panel{padding:16px}.stat{padding:10px}.stat strong{font-size:21px}.offline{display:none}.cardface{min-height:220px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand"><div class="mark" aria-hidden="true">M</div><div><h1>MedRecall AR</h1><p>Medical vocabulary · المفردات الطبية</p></div></div><div class="offline">Offline-ready</div></div></header>
+<main class="wrap">
+<section class="intro"><h2>Make every term stick.</h2><p>Learn English medical terms and their Arabic meanings, one flashcard at a time.</p></section>
+<div class="stats" aria-label="Study progress">
+<div class="stat"><span>Total cards</span><strong id="total">0</strong></div>
+<div class="stat"><span>Due for review</span><strong id="due">0</strong></div>
+<div class="stat"><span>Reviewed</span><strong id="reviewed">0</strong></div>
+</div>
+<div class="layout">
+<section class="panel" aria-labelledby="review-title">
+<h3 id="review-title">Review deck</h3>
+<div class="toolbar"><button id="dueMode" aria-pressed="true">Due now</button><button id="allMode" aria-pressed="false">All cards</button></div>
+<div class="cardface" id="cardface" aria-live="polite"><div class="small" id="cardPosition"></div><div class="term" id="term"></div><div class="answer" lang="ar" dir="auto" id="answer" hidden></div><p class="small" id="prompt">Think of the Arabic meaning.</p></div>
+<div class="actions"><button class="primary" id="flip">Show answer</button><button class="secondary" id="again" disabled>Review again</button><button class="secondary" id="known" disabled>Got it</button></div>
+<div class="actions"><button class="secondary" id="next">Next card</button></div>
+<p class="small">“Got it” schedules the card for tomorrow; “Review again” keeps it due.</p>
+</section>
+<section class="panel" aria-labelledby="deck-title">
+<h3 id="deck-title">Build your deck</h3>
+<form id="addForm"><div class="field"><label for="english">English term</label><input id="english" required maxlength="120" placeholder="e.g. Tendon" autocomplete="off"></div>
+<div class="field"><label for="arabic">Arabic meaning</label><textarea id="arabic" dir="auto" required maxlength="500" placeholder="e.g. وتر"></textarea></div>
+<button class="primary add" type="submit">Add flashcard</button></form>
+<div class="divider"></div>
+<label class="sr-only" for="search">Search vocabulary</label><input id="search" placeholder="Search English or Arabic…" type="search">
+<div class="list" id="list"></div>
+<div class="divider"></div>
+<div class="dataTools"><button class="secondary" id="export">Export JSON</button><button class="secondary" id="import">Import JSON</button><input type="file" id="fileInput" accept="application/json,.json"></div>
+<p class="status" id="status" role="status"></p>
+</section>
+</div>
+<p class="footer">For vocabulary revision, not clinical decision-making. Decks stay in browser storage when available. Do not enter patient information.</p>
+</main>
+<script>
+"use strict";
+const starter = [
+["Anterior","أمامي"],["Posterior","خلفي"],["Superior","علوي"],["Inferior","سفلي"],["Medial","إنسي؛ باتجاه خط منتصف الجسم"],["Lateral","وحشي؛ بعيد عن خط منتصف الجسم"],["Proximal","داني؛ أقرب إلى منشأ الطرف"],["Distal","قاصي؛ أبعد عن منشأ الطرف"],["Flexion","ثني"],["Extension","بسط"],["Abduction","تبعيد"],["Adduction","تقريب"],["Tendon","وتر"],["Ligament","رباط"]];
+const key="medrecall-ar-v1";
+const $=id=>document.getElementById(id);
+const uid=()=> globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
+const fresh=()=>starter.map(([en,ar])=>({id:uid(),en,ar,due:0,reviews:0}));
+let storageAvailable=true;
+function validCard(c){return c && typeof c.en==="string" && typeof c.ar==="string" && c.en.trim() && c.ar.trim() && c.en.length<=120 && c.ar.length<=500}
+function clean(c){return {id:typeof c.id==="string"?c.id:uid(),en:c.en.trim(),ar:c.ar.trim(),due:Number.isFinite(c.due)&&c.due>=0?c.due:0,reviews:Number.isInteger(c.reviews)&&c.reviews>=0?c.reviews:0}}
+let cards;
+try {const saved=JSON.parse(localStorage.getItem(key));cards=Array.isArray(saved)&&saved.every(validCard)?saved.map(clean):fresh()} catch {storageAvailable=false;cards=fresh()}
+let mode="due",currentId=null,flipped=false;
+function status(message){$("status").textContent=message}
+function save(){try{localStorage.setItem(key,JSON.stringify(cards));storageAvailable=true}catch{storageAvailable=false}if(!storageAvailable)status("Browser storage is unavailable. Export your deck before closing.")}
+function eligible(){return cards.filter(c=>mode==="all"||c.due<=Date.now())}
+function current(){return cards.find(c=>c.id===currentId)}
+function render(){
+const deck=eligible();if(!deck.some(c=>c.id===currentId)){currentId=deck[0]?.id||null;flipped=false}const c=current();
+$("total").textContent=cards.length;$("due").textContent=cards.filter(c=>c.due<=Date.now()).length;$("reviewed").textContent=cards.filter(c=>c.reviews>0).length;
+$("dueMode").setAttribute("aria-pressed",String(mode==="due"));$("allMode").setAttribute("aria-pressed",String(mode==="all"));
+$("cardPosition").textContent=c?"Card "+(deck.findIndex(x=>x.id===c.id)+1)+" of "+deck.length:"";
+$("term").textContent=c?c.en:(cards.length?"You're caught up!":"Add your first card.");
+$("answer").textContent=c?c.ar:"";$("answer").hidden=!(c&&flipped);$("prompt").textContent=c?(flipped?"Check your recall.":"Think of the Arabic meaning."):(cards.length?"Try All cards for extra practice.":"Build a deck using the form.");
+$("flip").disabled=!c;$("flip").textContent=flipped?"Hide answer":"Show answer";$("again").disabled=!c||!flipped;$("known").disabled=!c||!flipped;$("next").disabled=deck.length<2;
+renderList();
+}
+function renderList(){const q=$("search").value.trim().toLowerCase();const list=$("list");list.replaceChildren();
+const filtered=cards.filter(c=>(c.en+" "+c.ar).toLowerCase().includes(q));
+if(!filtered.length){const p=document.createElement("p");p.className="small";p.textContent="No cards found.";list.append(p);return;}
+for(const c of filtered){const item=document.createElement("div");item.className="entry";const body=document.createElement("div");body.style.minWidth="0";const en=document.createElement("strong");en.textContent=c.en;const ar=document.createElement("small");ar.textContent=c.ar;ar.dir="auto";body.append(en,ar);const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";remove.setAttribute("aria-label","Delete "+c.en);remove.addEventListener("click",()=>{if(!confirm("Delete "+c.en+"?"))return;cards=cards.filter(x=>x.id!==c.id);save();render();status("Card deleted.")});item.append(body,remove);list.append(item)}
+}
+function next(){const deck=eligible();const i=deck.findIndex(c=>c.id===currentId);currentId=deck[(i+1)%deck.length]?.id||null;flipped=false;render()}
+function rate(known){const c=current();if(!c||!flipped)return;const deck=eligible();const i=deck.findIndex(x=>x.id===c.id);const nextId=deck[(i+1)%deck.length]?.id;c.reviews++;c.due=known?Date.now()+86400000:0;currentId=nextId;flipped=false;save();render();status(known?"Scheduled for tomorrow.":"Card remains due.")}
+$("dueMode").onclick=()=>{mode="due";currentId=null;flipped=false;render()};$("allMode").onclick=()=>{mode="all";currentId=null;flipped=false;render()};
+$("flip").onclick=()=>{flipped=!flipped;render()};$("next").onclick=next;$("again").onclick=()=>rate(false);$("known").onclick=()=>rate(true);
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const en=$("english").value.trim(),ar=$("arabic").value.trim();if(!en||!ar)return;cards.push({id:uid(),en,ar,due:0,reviews:0});e.target.reset();save();render();status("Flashcard added.")});
+$("search").addEventListener("input",renderList);
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify({version:1,cards},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="medrecall-deck.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);status("Deck exported.")};
+$("import").onclick=()=>$("fileInput").click();
+$("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2000000)throw Error("File too large.");const obj=JSON.parse(await file.text());if(!Array.isArray(obj.cards)||obj.cards.length>5000||!obj.cards.every(validCard))throw Error("Invalid MedRecall deck.");let n=0;const existing=new Set(cards.map(c=>c.en.toLowerCase()+"\u0000"+c.ar));for(const raw of obj.cards){const c=clean(raw),signature=c.en.toLowerCase()+"\u0000"+c.ar;if(!existing.has(signature)){existing.add(signature);c.id=uid();cards.push(c);n++}}save();render();status(n+" card(s) imported.")}catch(err){status("Could not import: "+err.message)}finally{e.target.value=""}});
+save();render();
+</script>
+</body>
+</html>
